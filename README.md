@@ -4,10 +4,10 @@
 A zero-dependency CLI and GitHub Action that tells you whether your LLM or agent is _reliable_,
 not just whether it got lucky once.
 
-<!-- Badges: enable once the repo and npm package exist. -->
+<!-- npm badge: enable once the package is published. -->
 <!-- [![npm](https://img.shields.io/npm/v/passk)](https://www.npmjs.com/package/passk) -->
-<!-- [![CI](https://github.com/kojen-ai/passk/actions/workflows/ci.yml/badge.svg)](https://github.com/kojen-ai/passk/actions/workflows/ci.yml) -->
-<!-- [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) -->
+[![CI](https://github.com/aw3-technology/passk/actions/workflows/ci.yml/badge.svg)](https://github.com/aw3-technology/passk/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ```text
 $ npx passk tests.jsonl --model gpt-4o-mini -n 8
@@ -192,7 +192,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: kojen-ai/passk@v0
+      - uses: aw3-technology/passk@v0
         with:
           test-set: evals/tests.jsonl
           model: gpt-4o-mini

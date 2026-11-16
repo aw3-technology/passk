@@ -7,9 +7,9 @@
   "homepage": "https://kojen.ai/open-source/passk",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/kojen-ai/passk.git"
+    "url": "git+https://github.com/aw3-technology/passk.git"
   },
-  "bugs": "https://github.com/kojen-ai/passk/issues",
+  "bugs": "https://github.com/aw3-technology/passk/issues",
   "keywords": [
     "llm",
     "evaluation",
