@@ -1,0 +1,58 @@
+{
+  "name": "passk",
+  "version": "0.1.0",
+  "description": "pass@1, pass@k and pass^k with confidence intervals for any OpenAI-compatible model. A zero-dependency CLI and GitHub Action for LLM and agent reliability in CI.",
+  "license": "MIT",
+  "author": "Kojen (https://kojen.ai)",
+  "homepage": "https://kojen.ai/open-source/passk",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kojen-ai/passk.git"
+  },
+  "bugs": "https://github.com/kojen-ai/passk/issues",
+  "keywords": [
+    "llm",
+    "evaluation",
+    "evals",
+    "pass@k",
+    "pass^k",
+    "agents",
+    "reliability",
+    "openai",
+    "ollama",
+    "vllm",
+    "ci",
+    "github-action"
+  ],
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "bin": {
+    "passk": "dist/bin.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.0.0"
+  }
+}

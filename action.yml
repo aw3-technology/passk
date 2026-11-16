@@ -1,0 +1,143 @@
+name: "passk: pass@k for LLMs and agents"
+description: "Run a test set N times against any OpenAI-compatible model, report pass@1, pass@k and pass^k with confidence intervals, and comment the results on the pull request."
+author: "Kojen"
+branding:
+  icon: "check-circle"
+  color: "green"
+
+inputs:
+  test-set:
+    description: "Path to the test set (JSONL or CSV)."
+    required: true
+  model:
+    description: "Model name. Optional for Kojen deployment endpoints."
+    required: false
+    default: ""
+  base-url:
+    description: "OpenAI-compatible base URL, e.g. https://api.openai.com/v1 or https://kojen.ai/api/v1/endpoints/<deployment-id>. The key comes from the PASSK_API_KEY (or OPENAI_API_KEY) env var."
+    required: false
+    default: ""
+  samples:
+    description: "Samples per case."
+    required: false
+    default: "5"
+  concurrency:
+    description: "Parallel requests."
+    required: false
+    default: "4"
+  grader:
+    description: "Default grader: exact, contains, regex, json-schema or llm-judge."
+    required: false
+    default: "exact"
+  judge-model:
+    description: "Judge model for llm-judge cases (key: PASSK_JUDGE_API_KEY, else the model's key)."
+    required: false
+    default: ""
+  fail-under:
+    description: "Fail the job when pass@1 is below this (0-1 or a percentage)."
+    required: false
+    default: ""
+  baseline:
+    description: "Path to a baseline passk JSON report to compare against (McNemar's test)."
+    required: false
+    default: ""
+  fail-on-regression:
+    description: "Fail the job when the comparison finds a significant regression."
+    required: false
+    default: "false"
+  comment:
+    description: "Post or update a PR comment with the results table."
+    required: false
+    default: "true"
+  upload:
+    description: "Send the summary (no prompts or outputs) to Kojen. Needs KOJEN_API_KEY in env."
+    required: false
+    default: "false"
+  passk-version:
+    description: "passk version to run from npm."
+    required: false
+    default: "0.1.0"
+  github-token:
+    description: "Token used to comment on the PR."
+    required: false
+    default: ${{ github.token }}
+
+outputs:
+  pass-at-1:
+    description: "pass@1 as a fraction."
+    value: ${{ steps.run.outputs.pass_at_1 }}
+  report:
+    description: "Path to the JSON report."
+    value: ${{ steps.run.outputs.report }}
+
+runs:
+  using: "composite"
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "20"
+
+    - id: run
+      shell: bash
+      env:
+        INPUT_TEST_SET: ${{ inputs.test-set }}
+        INPUT_MODEL: ${{ inputs.model }}
+        INPUT_BASE_URL: ${{ inputs.base-url }}
+        INPUT_SAMPLES: ${{ inputs.samples }}
+        INPUT_CONCURRENCY: ${{ inputs.concurrency }}
+        INPUT_GRADER: ${{ inputs.grader }}
+        INPUT_JUDGE_MODEL: ${{ inputs.judge-model }}
+        INPUT_FAIL_UNDER: ${{ inputs.fail-under }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_FAIL_ON_REGRESSION: ${{ inputs.fail-on-regression }}
+        INPUT_UPLOAD: ${{ inputs.upload }}
+        PASSK_VERSION: ${{ inputs.passk-version }}
+      run: |
+        set +e
+        out_dir="${RUNNER_TEMP:-/tmp}/passk"
+        mkdir -p "$out_dir"
+        args=("$INPUT_TEST_SET" --samples "$INPUT_SAMPLES" --concurrency "$INPUT_CONCURRENCY"
+              --grader "$INPUT_GRADER" --out "$out_dir/report.json" --markdown-out "$out_dir/report.md" --quiet)
+        [ -n "$INPUT_MODEL" ] && args+=(--model "$INPUT_MODEL")
+        [ -n "$INPUT_BASE_URL" ] && args+=(--base-url "$INPUT_BASE_URL")
+        [ -n "$INPUT_JUDGE_MODEL" ] && args+=(--judge-model "$INPUT_JUDGE_MODEL")
+        [ -n "$INPUT_FAIL_UNDER" ] && args+=(--fail-under "$INPUT_FAIL_UNDER")
+        [ -n "$INPUT_BASELINE" ] && [ -f "$INPUT_BASELINE" ] && args+=(--compare "$INPUT_BASELINE")
+        [ "$INPUT_FAIL_ON_REGRESSION" = "true" ] && args+=(--fail-on-regression)
+        [ "$INPUT_UPLOAD" = "true" ] && args+=(--upload)
+        npx --yes "passk@${PASSK_VERSION}" "${args[@]}"
+        code=$?
+        echo "exit_code=$code" >> "$GITHUB_OUTPUT"
+        echo "report=$out_dir/report.json" >> "$GITHUB_OUTPUT"
+        if [ -f "$out_dir/report.json" ]; then
+          echo "pass_at_1=$(node -e 'console.log(require(process.argv[1]).pass_at_1)' "$out_dir/report.json")" >> "$GITHUB_OUTPUT"
+          cat "$out_dir/report.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+        exit 0
+
+    - name: Comment on the pull request
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+        REPO: ${{ github.repository }}
+      run: |
+        md="${RUNNER_TEMP:-/tmp}/passk/report.md"
+        [ -f "$md" ] || { echo "No report to post"; exit 0; }
+        marker='<!-- passk-report -->'
+        # Update the earlier passk comment in place rather than adding a new one per push.
+        existing=$(gh api "repos/$REPO/issues/$PR_NUMBER/comments" --paginate \
+          --jq "[.[] | select(.body | contains(\"$marker\"))][0].id // empty")
+        body=$(jq -Rs '{body: .}' < "$md")
+        if [ -n "$existing" ]; then
+          echo "$body" | gh api -X PATCH "repos/$REPO/issues/comments/$existing" --input - > /dev/null
+        else
+          echo "$body" | gh api -X POST "repos/$REPO/issues/$PR_NUMBER/comments" --input - > /dev/null
+        fi
+
+    - name: Apply thresholds
+      shell: bash
+      env:
+        CODE: ${{ steps.run.outputs.exit_code }}
+      run: exit "${CODE:-1}"

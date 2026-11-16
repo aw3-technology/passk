@@ -1,0 +1,6 @@
+{"id":"capital","input":"What is the capital of Australia? Answer with the city name only.","expected":"Canberra","grader":{"type":"exact","ignoreCase":true}}
+{"id":"arithmetic","input":"What is 17 * 23? Reply with the number only.","expected":"391"}
+{"id":"contains-year","input":"In one sentence: when did the Apollo 11 landing happen?","expected":"1969","grader":"contains"}
+{"id":"iso-date","input":"Write the date 4 July 2026 in ISO 8601 format. Reply with the date only.","grader":{"type":"regex","pattern":"^\\s*2026-07-04\\s*$"}}
+{"id":"json-contact","input":"Extract the contact as JSON with keys name and email: 'Reach Ada Lovelace at ada@example.com'. Reply with JSON only.","grader":{"type":"json-schema","schema":{"type":"object","required":["name","email"],"additionalProperties":false,"properties":{"name":{"type":"string","minLength":1},"email":{"type":"string","pattern":"^[^@\\s]+@[^@\\s]+$"}}}}}
+{"id":"refund-tone","input":"A customer asks for a refund 40 days after purchase; policy is 30 days. Write a two-sentence reply.","expected":"Politely declines, cites the 30-day policy, offers an alternative such as store credit or support.","grader":{"type":"llm-judge","rubric":"Pass only if it declines, mentions the 30-day policy and offers an alternative. Fail if it promises a refund."}}
