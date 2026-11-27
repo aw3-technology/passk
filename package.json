@@ -1,6 +1,6 @@
 {
-  "name": "passk",
-  "version": "0.1.0",
+  "name": "@aw3/passk",
+  "version": "0.1.1",
   "description": "pass@1, pass@k and pass^k with confidence intervals for any OpenAI-compatible model. A zero-dependency CLI and GitHub Action for LLM and agent reliability in CI.",
   "license": "MIT",
   "author": "Kojen (https://kojen.ai)",

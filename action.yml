@@ -56,7 +56,7 @@ inputs:
   passk-version:
     description: "passk version to run from npm."
     required: false
-    default: "0.1.0"
+    default: "0.1.1"
   github-token:
     description: "Token used to comment on the PR."
     required: false
@@ -105,7 +105,7 @@ runs:
         [ -n "$INPUT_BASELINE" ] && [ -f "$INPUT_BASELINE" ] && args+=(--compare "$INPUT_BASELINE")
         [ "$INPUT_FAIL_ON_REGRESSION" = "true" ] && args+=(--fail-on-regression)
         [ "$INPUT_UPLOAD" = "true" ] && args+=(--upload)
-        npx --yes "passk@${PASSK_VERSION}" "${args[@]}"
+        npx --yes "@aw3/passk@${PASSK_VERSION}" "${args[@]}"
         code=$?
         echo "exit_code=$code" >> "$GITHUB_OUTPUT"
         echo "report=$out_dir/report.json" >> "$GITHUB_OUTPUT"

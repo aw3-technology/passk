@@ -5,12 +5,12 @@ A zero-dependency CLI and GitHub Action that tells you whether your LLM or agent
 not just whether it got lucky once.
 
 <!-- npm badge: enable once the package is published. -->
-<!-- [![npm](https://img.shields.io/npm/v/passk)](https://www.npmjs.com/package/passk) -->
+[![npm](https://img.shields.io/npm/v/@aw3/passk)](https://www.npmjs.com/package/@aw3/passk)
 [![CI](https://github.com/aw3-technology/passk/actions/workflows/ci.yml/badge.svg)](https://github.com/aw3-technology/passk/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ```text
-$ npx passk tests.jsonl --model gpt-4o-mini -n 8
+$ npx @aw3/passk tests.jsonl --model gpt-4o-mini -n 8
 
   Model              gpt-4o-mini
   Cases × samples    40 × 8
@@ -39,14 +39,13 @@ eight tries on almost half of the cases. pass^k is the number your users feel.
 ```sh
 # OpenAI
 export PASSK_API_KEY=sk-...
-npx passk tests.jsonl --model gpt-4o-mini --samples 5
+npx @aw3/passk tests.jsonl --model gpt-4o-mini --samples 5
 
 # Try it without any API: answers with each case's expected value
-npx passk tests.jsonl --mock --mock-fail-rate 0.2
+npx @aw3/passk tests.jsonl --mock --mock-fail-rate 0.2
 ```
 
-> `npx passk` works once the package is published to npm. Until then, run from a checkout:
-> `npm install && npm run build && node dist/bin.js tests.jsonl ...`
+> Installed as a dependency (`npm i -D @aw3/passk`), the command is plain `passk`.
 
 ## Endpoints
 
@@ -55,17 +54,17 @@ The base URL is anything that serves `POST {base}/chat/completions`. The key is 
 
 ```sh
 # A Kojen deployment (the model is set by the deployment, so --model is optional)
-PASSK_API_KEY=kojen_dk_... npx passk tests.jsonl \
+PASSK_API_KEY=kojen_dk_... npx @aw3/passk tests.jsonl \
   --base-url https://kojen.ai/api/v1/endpoints/<deployment-id>
 
 # OpenAI
-PASSK_API_KEY=sk-... npx passk tests.jsonl --base-url https://api.openai.com/v1 -m gpt-4o-mini
+PASSK_API_KEY=sk-... npx @aw3/passk tests.jsonl --base-url https://api.openai.com/v1 -m gpt-4o-mini
 
 # vLLM
-npx passk tests.jsonl --base-url http://localhost:8000/v1 -m Qwen/Qwen3-8B
+npx @aw3/passk tests.jsonl --base-url http://localhost:8000/v1 -m Qwen/Qwen3-8B
 
 # Ollama
-npx passk tests.jsonl --base-url http://localhost:11434/v1 -m llama3.1:8b
+npx @aw3/passk tests.jsonl --base-url http://localhost:11434/v1 -m llama3.1:8b
 ```
 
 `PASSK_BASE_URL` / `OPENAI_BASE_URL` and `PASSK_MODEL` work as env alternatives.
@@ -115,7 +114,7 @@ The JSON-schema grader supports `type`, `properties`, `required`, `additionalPro
 The LLM judge uses its own endpoint:
 
 ```sh
-PASSK_JUDGE_API_KEY=sk-... npx passk tests.jsonl -m llama3.1:8b \
+PASSK_JUDGE_API_KEY=sk-... npx @aw3/passk tests.jsonl -m llama3.1:8b \
   --base-url http://localhost:11434/v1 \
   --judge-base-url https://api.openai.com/v1 --judge-model gpt-4o
 ```
@@ -161,9 +160,9 @@ Exit codes: `0` ok, `1` a threshold failed (or a run error), `2` bad usage.
 ## Comparing against a baseline
 
 ```sh
-npx passk tests.jsonl -m gpt-4o-mini -n 8 --out baseline.json
+npx @aw3/passk tests.jsonl -m gpt-4o-mini -n 8 --out baseline.json
 # ...change the prompt or model...
-npx passk tests.jsonl -m gpt-4o-mini -n 8 --compare baseline.json --fail-on-regression
+npx @aw3/passk tests.jsonl -m gpt-4o-mini -n 8 --compare baseline.json --fail-on-regression
 ```
 
 ```text
@@ -217,7 +216,7 @@ To test a Kojen deployment, set `base-url: https://kojen.ai/api/v1/endpoints/<de
 under Evaluations so you can track reliability across commits:
 
 ```sh
-KOJEN_API_KEY=kojen_... npx passk tests.jsonl -m gpt-4o-mini --upload --name "main@$(git rev-parse --short HEAD)"
+KOJEN_API_KEY=kojen_... npx @aw3/passk tests.jsonl -m gpt-4o-mini --upload --name "main@$(git rev-parse --short HEAD)"
 ```
 
 Only aggregate numbers and per-case pass counts are sent (`POST /api/v1/passk-runs`), never
@@ -226,7 +225,7 @@ prompts or model outputs. The API key needs the `write` scope. `KOJEN_BASE_URL` 
 ## Library use
 
 ```ts
-import { runCases, summarise, parseTestSet, formatMarkdown } from "passk";
+import { runCases, summarise, parseTestSet, formatMarkdown } from "@aw3/passk";
 
 const cases = parseTestSet(await fs.readFile("tests.jsonl", "utf8"), "tests.jsonl");
 const results = await runCases(cases, {
